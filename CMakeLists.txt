@@ -6,7 +6,7 @@ endif()
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_compile_options(-Wall -Wextra -Werror)
 
-project(can_core_pkg)
+project(raspi_can_core_pkg)
 
 find_package(ament_cmake REQUIRED)
 find_package(Threads REQUIRED)
@@ -14,6 +14,7 @@ find_package(Threads REQUIRED)
 # Shared so that every plugin in the process shares one CanBusRegistry
 add_library(${PROJECT_NAME} SHARED
     src/version.cpp
+    src/socketcan.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC

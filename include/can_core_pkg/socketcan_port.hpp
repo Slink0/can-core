@@ -1,11 +1,35 @@
+#pragma once
+#include <can_core_pkg/types.hpp>
 #include <string>
-#include <stdint.h>
+
+namespace can_core{
+    class SocketCanPort{
+        public:
+            // Destructor
+            ~SocketCanPort();
+
+            // Default constructor
+            SocketCanPort() = default;
+
+            // Copy consturctor and assignment operator
+            SocketCanPort(const SocketCanPort&) = delete;
+            SocketCanPort& operator= (const SocketCanPort&) = delete;
+
+            // Move semantics
+            SocketCanPort(SocketCanPort&& other) = delete;
+            SocketCanPort& operator= (SocketCanPort&&) = delete;
+
+            // Core lifecycle
+            void wake() noexcept;
+            bool set_filters(const can_filter* filters, int count);
+            SendResults send(const can_frame&) noexcept;
+            RecvResults recv(RxFrame* out, int max, int timeout);
+            bool open(const std::string& ifname, std::string* error);
+        private:
+            int sock_fd = -1;
+            int wake_fd = -1;
 
 
-struct can_bus_options {
-    std::string can_port = "can0";
-    int rx_priority = 80;
-    int rx_cpu = -1; // Do not change this or raspi will blow up
-    int recv_batch = 32;
-    uint32_t bitrate = 1000000;    // only used for the load estimate
-};
+
+    };
+} //namespace can_core

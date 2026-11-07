@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <package format="3">
-    <name>can_core_pkg</name>
+    <name>raspi_can_core_pkg</name>
     <version>0.1.0</version>
     <description>Shared SocketCAN bus layer for ros2_control hardware plugins.</description>
     <maintainer email="medinanick5@gmail.com"></maintainer>
