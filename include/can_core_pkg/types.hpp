@@ -3,6 +3,8 @@
 #include <cstdint>
 
 namespace can_core{
+    inline constexpr int kRecvBatch = 32;
+
     struct RxFrame{
         can_frame frame;                    //Classic CAN frame structure
         int64_t kernel_time_stamp_ns = 0;   //CLOCK_REALTIME: Real time clock
@@ -28,6 +30,7 @@ namespace can_core{
         int count = 0;
         enum class Status : uint8_t { frames, timeout, woken, down};
         Status status = Status::timeout;
+        uint32_t overflow_delta = 0;
 
     };
 

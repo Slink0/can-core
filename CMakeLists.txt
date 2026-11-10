@@ -14,7 +14,7 @@ find_package(Threads REQUIRED)
 # Shared so that every plugin in the process shares one CanBusRegistry
 add_library(${PROJECT_NAME} SHARED
     src/version.cpp
-    src/socketcan.cpp
+    src/socketcan_port.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC
