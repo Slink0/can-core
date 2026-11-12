@@ -33,7 +33,7 @@ namespace can_core{
 
     SocketCanPort::~SocketCanPort(){
         if (sock_fd >= -1) ::close(sock_fd);
-        if (wake_fd >= -1) ::close(sock_fd);
+        if (wake_fd >= -1) ::close(wake_fd);
     };
 
     void SocketCanPort::wake() noexcept{
@@ -48,11 +48,12 @@ namespace can_core{
     };
 
     bool SocketCanPort::set_filters(const can_filter* filters, int count){
-        return ::setsockopt(sock_fd, SOL_CAN_RAW, CAN_RAW_FILTER, filters, count);
+        return ::setsockopt(sock_fd, SOL_CAN_RAW, CAN_RAW_FILTER, filters, count * sizeof(can_filter)) == 0;
     };
 
 
     bool SocketCanPort::open(const std::string& ifname, std::string* error){
+
         auto fail = [&](const std::string& what){
             if(error) *error = what + ": " + std::strerror(errno);
                 return false;
@@ -77,6 +78,15 @@ namespace can_core{
             return fail("Failed to bind to: " + ifname);
         }
 
+        const int on = 1;
+        if(::setsockopt(sock_fd, SOL_SOCKET, SO_TIMESTAMPNS, &on, sizeof(on)) < 0){
+            return fail("SO_TIMESTAMPNS");
+        }
+        if(::setsockopt(sock_fd, SOL_SOCKET, SO_RXQ_OVFL, &on, sizeof(on)) < 0){
+            return fail("SO_RQX_OVDLW");
+        }
+
+
         // Implement EFD_NONBLOCK for atomic execution of file descriptor
         wake_fd = ::eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
         if(wake_fd < 0){
@@ -96,7 +106,7 @@ namespace can_core{
 
 
         do{
-            network_status = ::send(sock_fd, msgs_, sizeof(msgs_), MSG_DONTWAIT);
+            network_status = ::send(sock_fd, &frame, sizeof(frame), MSG_DONTWAIT);
         } while (network_status < 0 && errno == EINTR);
 
         // Full size of from sent
@@ -105,13 +115,13 @@ namespace can_core{
         };
 
         switch(network_status){
-            case ENOBUFS:       // TX queue is full
+            case ENOBUFS:                       // TX queue is full
                 return SendResults::queue_full;
-            case ENETDOWN:
-            case ENODEV:
+            case ENETDOWN:                      // Network is down
+            case ENODEV:                        // Network is removed
                 return SendResults::network_down;
             default:
-                return SendResults::error;
+                return SendResults::error;      // Some other error occured
         }
     };
 
@@ -133,7 +143,7 @@ namespace can_core{
             return {0, RecvResults::Status::woken};
         }
 
-        if(fds[0].revents & (POLLHUP || POLLNVAL || POLLERR)){
+        if(fds[0].revents & (POLLHUP | POLLNVAL | POLLERR)){
             return {0, RecvResults::Status::down};
         }
 
@@ -163,7 +173,7 @@ namespace can_core{
             rx.kernel_time_stamp_ns = 0;
             for(cmsghdr* c = CMSG_FIRSTHDR(&msgs_[i].msg_hdr); c; c = CMSG_NXTHDR(&msgs_[i].msg_hdr, c)){
                 if(c->cmsg_level != SOL_SOCKET) continue;
-                if(c->cmsg_type == SCM_TIMESTAMP){
+                if(c->cmsg_type == SCM_TIMESTAMPNS){
                     timespec ts;
                     std::memcpy(&ts, CMSG_DATA(c), sizeof(ts));
                     rx.kernel_time_stamp_ns = int64_t(ts.tv_sec) * 1'000'000'000 +ts.tv_nsec;

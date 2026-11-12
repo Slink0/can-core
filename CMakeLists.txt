@@ -15,6 +15,7 @@ find_package(Threads REQUIRED)
 add_library(${PROJECT_NAME} SHARED
     src/version.cpp
     src/socketcan_port.cpp
+    src/can_bus.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC
@@ -39,8 +40,10 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_smoke test/test_smoke.cpp)
   ament_add_gtest(test_latest_value test/test_latest_values.cpp)
+  ament_add_gtest(test_can_bus test/test_can_bus.cpp)
   target_link_libraries(test_smoke ${PROJECT_NAME})
   target_link_libraries(test_latest_value ${PROJECT_NAME})
+  target_link_libraries(test_can_bus ${PROJECT_NAME})
 endif()
 
 ament_package()
