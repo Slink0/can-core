@@ -179,4 +179,8 @@ namespace can_core{
         return stats;
     }
 
+    CanBusOptions CanBus::options() const noexcept{
+        return opts_;
+    }
+
 }  // namespace can_core

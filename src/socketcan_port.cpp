@@ -71,6 +71,11 @@ namespace can_core{
 
         const unsigned interface_number = ::if_nametoindex(ifname.c_str());
 
+        // Check if the interface name actually exists
+        if(interface_number == 0){
+            return fail("No such CAN interface: " + ifname);
+        }
+
         sockaddr_can addr{};
         addr.can_family = AF_CAN;
         addr.can_ifindex = static_cast<int>(interface_number);

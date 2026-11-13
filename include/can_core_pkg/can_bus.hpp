@@ -37,9 +37,10 @@ namespace can_core{
             void unsubscribe(SubscriptionId sub);
             [[nodiscard]] SendResults send(const can_frame&) noexcept;
 
-            //
+            // CAN socket statistics
             BusState state() const noexcept {return state_.load(std::memory_order_relaxed);};
             BusStats stats() const noexcept;
+            CanBusOptions options() const noexcept;
 
 
         private:
