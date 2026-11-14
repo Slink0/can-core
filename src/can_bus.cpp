@@ -1,6 +1,7 @@
 #include <chrono>
 #include <linux/can/error.h>
 #include <can_core_pkg/can_bus.hpp>
+#include <can_core_pkg/rt_utils.hpp>
 
 namespace can_core{
     bool CanBus::start(std::string* error){
@@ -34,7 +35,9 @@ namespace can_core{
     }
 
     void CanBus::rx_loop(){
-        // TODO once rt_utils exists, implement make_realtime(opts_.rx_priority, opts_.rx_cpu); prefault_stack();
+
+        make_realtime(opts_.rx_priority, opts_.rx_cpu);
+        prefault_stack();
 
         RxFrame batch[kRecvBatch];
 
