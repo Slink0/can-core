@@ -14,6 +14,7 @@
 #include <can_core_pkg/socketcan_port.hpp>
 #include <can_core_pkg/types.hpp>
 #include <ctime>
+#include <can_core_pkg/rt_utils.hpp>
 
 
 
@@ -21,15 +22,7 @@ namespace can_core{
 
 
     // TODO: I got lazy add this to header later
-    namespace {
-        using Status = RecvResults::Status;
 
-        int64_t now_mono_ns() noexcept {
-            timespec ts;
-            ::clock_gettime(CLOCK_MONOTONIC, &ts);
-            return int64_t(ts.tv_sec) * 1'000'000'000 + ts.tv_nsec;
-        };
-    }
 
     SocketCanPort::~SocketCanPort(){
         if (sock_fd >= -1) ::close(sock_fd);
